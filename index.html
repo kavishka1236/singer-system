@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Singer Showroom - Arrears Management System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <i class="fas fa-info-circle"></i>
+        <span id="toast-message">Message</span>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-container" class="login-wrapper">
+        <div class="login-box glass-panel">
+            <div class="login-header">
+                <i class="fas fa-store-alt brand-icon"></i>
+                <h2>Singer Showroom</h2>
+                <p>Arrears Account Management</p>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="username" placeholder="e.g. manager / assistant" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" placeholder="••••••••" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <span>Login</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+            <div class="demo-credentials">
+                <p><strong>Demo Credentials:</strong></p>
+                <p>Manager: manager / 123</p>
+                <p>Assistant: assistant / 123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app-container" class="app-layout hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-chart-line logo-icon"></i>
+                <h3>Arrears CRM</h3>
+            </div>
+            <div class="user-profile">
+                <div class="avatar"><i class="fas fa-user-circle"></i></div>
+                <div class="user-info">
+                    <p id="nav-user-role" class="role">Role</p>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <!-- Assistant Nav -->
+                <ul id="nav-assistant" class="nav-links hidden">
+                    <li class="active" data-target="assistant-summary"><i class="fas fa-home"></i> Dashboard</li>
+                    <li data-target="assistant-upload"><i class="fas fa-cloud-upload-alt"></i> Data Uploads</li>
+                    <li data-target="assistant-accounts"><i class="fas fa-users"></i> Account Details</li>
+                    <li data-target="assistant-reminders"><i class="fas fa-bell"></i> Reminders</li>
+                    <li data-target="assistant-paid-accounts"><i class="fas fa-check-double"></i> Paid Accounts</li>
+                    <li data-target="assistant-calendar"><i class="fas fa-calendar-alt"></i> Promise Calendar</li>
+                </ul>
+                <!-- Manager Nav -->
+                <ul id="nav-manager" class="nav-links hidden">
+                    <li class="active" data-target="manager-summary"><i class="fas fa-chart-pie"></i> System Overview</li>
+                    <li data-target="manager-activity"><i class="fas fa-history"></i> Assistant Activity</li>
+                    <li data-target="manager-master-records"><i class="fas fa-clipboard-list"></i> Master Records</li>
+                    <li data-target="manager-settings"><i class="fas fa-cog"></i> System Tools</li>
+                    <li data-target="assistant-reminders"><i class="fas fa-bell"></i> System Reminders</li>
+                    <li data-target="assistant-paid-accounts"><i class="fas fa-check-double"></i> Settlement History</li>
+                </ul>
+            </nav>
+            <button id="logout-btn" class="btn-logout">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-header">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="header-actions">
+                    <span id="current-date" class="date-display"></span>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                
+                <!-- ============================== -->
+                <!--       ASSISTANT SECTIONS       -->
+                <!-- ============================== -->
+
+                <!-- Assistant: Summary -->
+                <section id="assistant-summary" class="view-section">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <i class="fas fa-database stat-icon blue"></i>
+                            <div class="stat-details">
+                                <h3 id="ast-f249-count">0</h3>
+                                <p>Total Base Accounts (F249)</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-hand-holding-dollar stat-icon green"></i>
+                            <div class="stat-details">
+                                <h3 id="ast-arrears-count">0</h3>
+                                <p>Arrears Accounts</p>
+                                <strong id="ast-recovered" class="text-success">Amount: Rs. 0</strong><br>
+                                <strong id="ast-arrears-collected" class="text-primary" style="font-size:0.85rem">Collected: Rs. 0</strong>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="border-top: 4px solid #F97316;">
+                            <i class="fas fa-exclamation-circle stat-icon" style="background:#FFEDD5; color:#EA580C;"></i>
+                            <div class="stat-details">
+                                <h3 id="ast-issue-count">0</h3>
+                                <p>Issue Accounts</p>
+                                <strong id="ast-issue-amount" class="text-danger">Out Bal: Rs. 0</strong><br>
+                                <strong id="ast-issue-collected" class="text-primary" style="font-size:0.85rem">Collected: Rs. 0</strong>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="border-top: 4px solid var(--primary);">
+                            <i class="fas fa-money-bill-trend-up stat-icon" style="background:#EEF2FF; color:var(--primary);"></i>
+                            <div class="stat-details">
+                                <h3 id="ast-total-collection-target">Rs. 0</h3>
+                                <p>Total Monthly Target</p>
+                                <strong id="ast-total-collected" class="text-success">Collected: Rs. 0</strong>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Assistant: Data Uploads -->
+                <section id="assistant-upload" class="view-section hidden">
+                    <div class="upload-grid">
+                        <!-- F249 Upload -->
+                        <div class="upload-card">
+                            <h3><i class="fas fa-file-excel text-green"></i> F249 Accounts</h3>
+                            <p>Upload new HP Open accounts (F249 format)</p>
+                            <label class="file-drop-zone" for="file-f249">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Browse or Drag & Drop File</span>
+                                <input type="file" id="file-f249" accept=".xlsx,.xls,.csv" class="hidden-input">
+                            </label>
+                        </div>
+                        
+                        <!-- Issues Upload -->
+                        <div class="upload-card">
+                            <h3><i class="fas fa-exclamation-circle text-orange"></i> Issue Tracker</h3>
+                            <p>Bulk upload customer issues/complaints</p>
+                            <label class="file-drop-zone" for="file-issues">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Browse or Drag & Drop File</span>
+                                <input type="file" id="file-issues" accept=".xlsx,.xls,.csv" class="hidden-input">
+                            </label>
+                        </div>
+
+                        <!-- Arrears Upload -->
+                        <div class="upload-card">
+                            <h3><i class="fas fa-money-bill-wave text-red"></i> Arrears List</h3>
+                            <p>Upload latest arrears account listing</p>
+                            <label class="file-drop-zone" for="file-arrears">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Browse or Drag & Drop File</span>
+                                <input type="file" id="file-arrears" accept=".xlsx,.xls,.csv" class="hidden-input">
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 2rem; text-align: center;">
+                        <button class="btn-primary" style="font-size: 1.1rem; padding: 15px 30px; border-radius: 8px; width: 100%; max-width: 400px;" onclick="processAllFiles()">
+                            <i class="fas fa-cogs"></i> Process All Selected Files
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Assistant: Account Details Search -->
+                <section id="assistant-accounts" class="view-section hidden">
+                    <div class="search-bar-container">
+                        <div class="search-input-group">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="account-search-input" placeholder="Search by Account No or Customer Name...">
+                            <select id="account-filter-select" class="form-control" style="width: auto; max-width: 250px;" onchange="loadAccountsList()">
+                                <option value="all">Total Accounts (All)</option>
+                                <option value="arrears">Arrears Only (Yellow)</option>
+                                <option value="issues">Issues Only (Pink)</option>
+                                <option value="both">Both (Orange)</option>
+                                <option value="normal">Normal Only (Green)</option>
+                            </select>
+                            <button id="btn-search-account" class="btn-primary">Search</button>
+                            <button class="btn-danger" style="margin-left: auto;" onclick="clearAllData()">
+                                <i class="fas fa-trash"></i> Clear Data
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="account-details-view" class="account-card hidden">
+                        <div class="acc-header">
+                            <h2 id="acc-name">Customer Name</h2>
+                            <span id="acc-no" class="badge">ACC12345</span>
+                        </div>
+                        <div class="acc-body">
+                            <div class="acc-info-section">
+                                <h4>F249 / Basic Info</h4>
+                                <p><strong>Product Code:</strong> <span id="acc-product">-</span></p>
+                                <p><strong>Hire Price:</strong> <span id="acc-hire-price">-</span></p>
+                                <p><strong>Out Balance (ACT_OUT):</strong> <span id="acc-outstanding">-</span></p>
+                                <p><strong>Total Paid:</strong> <span id="acc-total-paid" class="text-success" style="font-weight: bold;">-</span></p>
+                                <p><strong>Monthly Pay:</strong> <span id="acc-monthly">-</span></p>
+                                <p><strong>Current Mth Coll:</strong> <span id="acc-currmth">-</span></p>
+                                <p><strong>Mobile No:</strong> <span id="acc-mobile">-</span></p>
+                            </div>
+                            <div class="acc-info-section">
+                                <h4>Arrears & Issues</h4>
+                                <p><strong>Arrears Amount (ARR_AM):</strong> <span id="acc-arrears-amt" class="text-danger">-</span></p>
+                                <p><strong>Issue Amount:</strong> <span id="acc-issues-amt" class="text-danger">-</span></p>
+                            </div>
+                            <div class="acc-info-section full-width">
+                                <h4>Customer Remarks / History</h4>
+                                <ul id="acc-issues-list" class="styled-list">
+                                    <li>No remarks found.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="acc-footer" style="display:flex; gap:10px;">
+                            <button class="btn-secondary" onclick="openReminderModal()">
+                                <i class="fas fa-plus"></i> Add Reminder
+                            </button>
+                            <button class="btn-success" onclick="sendWhatsAppMessage()" style="background:#25D366; display:flex; align-items:center; gap:8px;">
+                                <i class="fab fa-whatsapp"></i> Send WhatsApp
+                            </button>
+                            <button class="btn-primary" onclick="markAsPaid()" style="background:#10B981; display:flex; align-items:center; gap:8px;">
+                                <i class="fas fa-check-circle"></i> Paid
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="account-list-container-wrapper" class="table-wrapper">
+                        <!-- Top Scrollbar wrapper -->
+                        <div id="top-scrollbar-container" class="top-scrollbar-container">
+                            <div id="top-scrollbar-dummy" class="top-scrollbar-dummy"></div>
+                        </div>
+                        
+                        <div id="account-list-container" class="data-table-container">
+                            <!-- Table populated dynamically -->
+                            <table class="data-table" id="accounts-table">
+                            <thead>
+                                <tr>
+                                    <th>Account No</th>
+                                    <th>CUST_NAME</th>
+                                    <th>Product</th>
+                                    <th>Out Balance</th>
+                                    <th>Monthly Pay</th>
+                                    <th>Curr Mth Coll</th>
+                                    <th>Arrears Amount</th>
+                                    <th>Issue Amount</th>
+                                    <th>Mobile</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Assistant: Reminders -->
+                <section id="assistant-reminders" class="view-section hidden">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-clock"></i> Call Reminders</h3>
+                        </div>
+                        <div class="data-table-container">
+                            <table class="data-table" id="reminders-table">
+                                <thead>
+                                    <tr>
+                                        <th>Call Date</th>
+                                        <th>Promised Date</th>
+                                        <th>Account No</th>
+                                        <th>Notes / Remarks</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="panel-footer" style="padding: 1.5rem; border-top: 1px solid var(--border-color); text-align: right;">
+                            <button class="btn-primary" onclick="document.querySelector('[data-target=assistant-paid-accounts]').click()">
+                                <i class="fas fa-check-double"></i> View Paid Accounts History
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Assistant: Paid Accounts -->
+                <section id="assistant-paid-accounts" class="view-section hidden">
+                    <div class="panel">
+                        <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3><i class="fas fa-check-circle text-success"></i> Settlement History (Paid Accounts)</h3>
+                            <button class="btn-danger" style="padding: 5px 10px; font-size: 0.8rem;" onclick="clearPaidHistory()">Clear History</button>
+                        </div>
+                        <div class="data-table-container">
+                            <table class="data-table" id="paid-accounts-table">
+                                <thead>
+                                    <tr>
+                                        <th>Settled Date</th>
+                                        <th>Account No</th>
+                                        <th>Customer Name</th>
+                                        <th>Amount (Monthly Pay)</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Assistant: Promise Calendar -->
+                <section id="assistant-calendar" class="view-section hidden">
+                    <div class="calendar-layout">
+                        <div class="calendar-panel panel">
+                            <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center;">
+                                <h3><i class="fas fa-calendar-day"></i> Select Promised Date</h3>
+                                <div class="calendar-nav-buttons">
+                                    <button onclick="changeCalendarMonth(-1)" class="btn-secondary"><i class="fas fa-chevron-left"></i></button>
+                                    <span id="calendar-month-year" style="font-weight:700; min-width: 120px; text-align:center;">Month 202X</span>
+                                    <button onclick="changeCalendarMonth(1)" class="btn-secondary"><i class="fas fa-chevron-right"></i></button>
+                                </div>
+                            </div>
+                            <div class="calendar-grid-header">
+                                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                            </div>
+                            <div class="calendar-container" id="calendar-widget">
+                                <!-- Calendar Grid Rendered Here -->
+                            </div>
+                        </div>
+                        <div class="calendar-results panel">
+                            <div class="panel-header">
+                                <h3 id="calendar-selected-date-title">Promises for Today</h3>
+                            </div>
+                            <div class="data-table-container">
+                                <table class="data-table" id="calendar-results-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Account No</th>
+                                            <th>Added By</th>
+                                            <th>Notes / Remarks</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td colspan="4" style="text-align:center; padding: 2rem;">Click a date to view promises.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- ============================== -->
+                <!--       MANAGER SECTIONS         -->
+                <!-- ============================== -->
+
+                <!-- Manager: Summary -->
+                <section id="manager-summary" class="view-section hidden">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <i class="fas fa-database stat-icon blue"></i>
+                            <div class="stat-details">
+                                <h3 id="mgr-total-accounts">0</h3>
+                                <p>Total Base Accounts (F249)</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-phone-alt stat-icon" style="background:#F3E8FF; color:#9333EA;"></i>
+                            <div class="stat-details">
+                                <h3 id="mgr-calling-progress">0 / 0</h3>
+                                <p>Calling Status (Remarks)</p>
+                                <div class="progress-bar-container" style="height: 6px; background: #E5E7EB; border-radius: 3px; overflow: hidden; margin-top: 5px; width: 100%;">
+                                    <div id="mgr-calling-fill" style="height: 100%; background: #9333EA; width: 0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-hand-holding-dollar stat-icon green"></i>
+                            <div class="stat-details">
+                                <h3 id="mgr-arrears-count-total">0</h3>
+                                <p>Arrears Accounts</p>
+                                <strong id="mgr-arrears-total-amount" class="text-danger">Amount: Rs. 0</strong><br>
+                                <strong id="mgr-arrears-collected-total" class="text-primary" style="font-size:0.85rem">Collected: Rs. 0</strong>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="border-top: 4px solid #F97316;">
+                            <i class="fas fa-exclamation-circle stat-icon" style="background:#FFEDD5; color:#EA580C;"></i>
+                            <div class="stat-details">
+                                <h3 id="mgr-issue-count-total">0</h3>
+                                <p>Issue Accounts</p>
+                                <strong id="mgr-issue-total-amount" class="text-danger">Out Bal: Rs. 0</strong><br>
+                                <strong id="mgr-issue-collected-total" class="text-primary" style="font-size:0.85rem">Collected: Rs. 0</strong>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="border-top: 4px solid var(--primary);">
+                            <i class="fas fa-money-bill-trend-up stat-icon" style="background:#EEF2FF; color:var(--primary);"></i>
+                            <div class="stat-details">
+                                <h3 id="mgr-total-collection-target">Rs. 0</h3>
+                                <p>Total Monthly Target</p>
+                                <strong id="mgr-total-collected-amount" class="text-success">Collected: Rs. 0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
+                        <!-- Collection Progress Chart Placeholder -->
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3><i class="fas fa-chart-bar"></i> Collection Performance</h3>
+                            </div>
+                            <div class="panel-body" style="padding: 1.5rem;">
+                                <div class="progress-info">
+                                    <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem;">
+                                        <span>Monthly Target vs Collected</span>
+                                        <span id="mgr-target-percent">0%</span>
+                                    </div>
+                                    <div class="progress-bar-container" style="height: 12px; background: #E5E7EB; border-radius: 6px; overflow: hidden;">
+                                        <div id="mgr-progress-fill" style="height: 100%; background: var(--primary); width: 0%; transition: width 0.5s ease-in-out;"></div>
+                                    </div>
+                                    <p class="text-muted" style="font-size: 0.8rem; margin-top: 0.5rem;" id="mgr-target-desc">Target: Rs. 0 | Collected: Rs. 0</p>
+                                </div>
+                                
+                                <div style="margin-top: 1.5rem;">
+                                    <h4 style="margin-bottom: 1rem;"><i class="fas fa-filter"></i> Category Breakdown</h4>
+                                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                                        <div class="breakdown-item" onclick="filterByStatus('both')" style="cursor:pointer; display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 8px; transition: 0.2s;">
+                                            <span><i class="fas fa-circle" style="color: #F97316; margin-right: 8px;"></i> Both Arrears & Issues</span>
+                                            <div style="text-align: right;">
+                                                <strong id="mgr-count-both">0</strong> <small class="text-muted">Accts</small><br>
+                                                <span id="mgr-val-both" style="font-size: 0.8rem; font-weight: 600; color: #C2410C;">Rs. 0</span>
+                                            </div>
+                                        </div>
+                                        <div class="breakdown-item" onclick="filterByStatus('issues')" style="cursor:pointer; display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px; transition: 0.2s;">
+                                            <span><i class="fas fa-circle" style="color: #EF4444; margin-right: 8px;"></i> Issues Only</span>
+                                            <div style="text-align: right;">
+                                                <strong id="mgr-count-issues">0</strong> <small class="text-muted">Accts</small><br>
+                                                <span id="mgr-val-issues" style="font-size: 0.8rem; font-weight: 600; color: #B91C1C;">Rs. 0</span>
+                                            </div>
+                                        </div>
+                                        <div class="breakdown-item" onclick="filterByStatus('arrears')" style="cursor:pointer; display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; transition: 0.2s;">
+                                            <span><i class="fas fa-circle" style="color: #F59E0B; margin-right: 8px;"></i> Arrears Only</span>
+                                            <div style="text-align: right;">
+                                                <strong id="mgr-count-arrears">0</strong> <small class="text-muted">Accts</small><br>
+                                                <span id="mgr-val-arrears" style="font-size: 0.8rem; font-weight: 600; color: #B45309;">Rs. 0</span>
+                                            </div>
+                                        </div>
+                                        <div class="breakdown-item" onclick="filterByStatus('normal')" style="cursor:pointer; display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px; transition: 0.2s;">
+                                            <span><i class="fas fa-check-circle" style="color: #22C55E; margin-right: 8px;"></i> Normal Accounts</span>
+                                            <div style="text-align: right;">
+                                                <strong id="mgr-count-normal">0</strong> <small class="text-muted">Accts</small><br>
+                                                <span id="mgr-val-normal" style="font-size: 0.8rem; font-weight: 600; color: #15803D;">Rs. 0</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activity / Assistant Status -->
+                        <div class="panel">
+                            <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center;">
+                                <h3><i class="fas fa-wave-square"></i> Assistant Pulse</h3>
+                                <button class="btn-secondary" style="font-size: 0.75rem; padding: 4px 8px;" onclick="document.querySelector('[data-target=manager-activity]').click()">View All Logs</button>
+                            </div>
+                            <div class="panel-body">
+                                <ul id="mgr-recent-activity" class="activity-feed" style="list-style: none; padding: 1rem;">
+                                    <!-- Populated dynamically -->
+                                    <li class="text-muted">No recent activity found.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Manager: Activity Logs -->
+                <section id="manager-activity" class="view-section hidden">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-history"></i> Detailed Activity Logs</h3>
+                        </div>
+                        <div class="data-table-container">
+                            <table class="data-table" id="activity-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>User</th>
+                                        <th>Action Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Manager: Master Records -->
+                <section id="manager-master-records" class="view-section hidden">
+                    <div class="search-bar-container">
+                        <div class="search-input-group">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="master-search-input" placeholder="Search Master Records (Name or Account)..." onkeyup="loadMasterRecords()">
+                            <select id="master-status-filter" class="form-control" style="width: auto; max-width: 250px;" onchange="loadMasterRecords()">
+                                <option value="all">All Statuses</option>
+                                <option value="both">Critical (Both)</option>
+                                <option value="arrears">Arrears Only</option>
+                                <option value="issues">Issues Only</option>
+                                <option value="normal">Normal Accounts</option>
+                            </select>
+                            <button class="btn-success" style="background:#10B981; margin-left: 10px; display:flex; align-items:center; gap:8px;" onclick="exportMasterRecords()">
+                                <i class="fas fa-file-excel"></i> Export Excel
+                            </button>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-database"></i> All System Records Overview</h3>
+                        </div>
+                        <div class="data-table-container">
+                            <table class="data-table" id="master-accounts-table">
+                                <thead>
+                                    <tr>
+                                        <th>Account No</th>
+                                        <th>Name</th>
+                                        <th>Product</th>
+                                        <th>Total Out</th>
+                                        <th>Arrears</th>
+                                        <th>Issues</th>
+                                        <th>Last Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Manager: Settings (Backup & Restore / Cloud Sync) -->
+                <section id="manager-settings" class="view-section hidden">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-tools"></i> Manager System Tools</h3>
+                        </div>
+                        <div class="panel-body" style="padding: 2rem;">
+                            
+                            <!-- Super-Easy Cloud Sync Module -->
+                            <div style="background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 2rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm);">
+                                <div style="display:flex; align-items:center; gap:15px; margin-bottom: 1.5rem;">
+                                    <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: #4285F4;"></i>
+                                    <div style="text-align:left;">
+                                        <h2 style="margin:0;">Easy Cloud Backup</h2>
+                                        <p style="color:var(--text-muted); margin:0;">Free automatic sync using Google Apps Script</p>
+                                    </div>
+                                </div>
+                                
+                                <div style="text-align:left; background: #F8FAFC; padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+                                    <h4 style="margin-bottom: 10px; color: var(--secondary);">Step 1: Setup Google Script</h4>
+                                    <p style="font-size: 0.85rem; margin-bottom: 10px;">Copy the code below, go to <a href="https://script.google.com/" target="_blank">script.google.com</a>, create a New Project, paste the code, and click <strong>Deploy > New Deployment (Web App)</strong>.</p>
+                                    <div style="position:relative;">
+                                        <textarea readonly style="width:100%; height: 120px; font-family: monospace; font-size: 0.75rem; padding: 10px; background:#1E293B; color:#F8FAFC; border-radius: 4px; border:none;" id="apps-script-code">function doPost(e) {
+  try {
+    var folderName = "Singer_Arrears_Backups";
+    var filename = "Backup_" + new Date().toISOString().replace(/[:.]/g, '-') + ".json";
+    var folders = DriveApp.getFoldersByName(folderName);
+    var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
+    folder.createFile(filename, e.postData.contents, MimeType.PLAIN_TEXT);
+    folder.createFile("Latest_Backup.json", e.postData.contents, MimeType.PLAIN_TEXT);
+    return ContentService.createTextOutput("Success");
+  } catch (err) { return ContentService.createTextOutput("Error: " + err.toString()); }
+}</textarea>
+                                        <button onclick="copyScriptCode()" class="btn-secondary" style="position:absolute; top:5px; right:5px; font-size:0.7rem; padding: 2px 8px;">Copy</button>
+                                    </div>
+                                </div>
+
+                                <div style="text-align:left; background: #EEF2FF; padding: 1.5rem; border-radius: 8px; border: 1px solid #C3DAFE;">
+                                    <h4 style="margin-bottom: 10px; color: #1E40AF;">Step 2: Connect URL</h4>
+                                    <div class="form-group">
+                                        <label style="color:#1E40AF;">Paste your Google Web App URL here:</label>
+                                        <input type="text" id="sync-url" class="form-control" placeholder="https://script.google.com/macros/s/XXXXX/exec">
+                                    </div>
+                                    <div style="display:flex; gap:10px; align-items:center;">
+                                        <button class="btn-primary" onclick="saveSyncConfig()" style="background:#4285F4; flex:1;">
+                                            <i class="fas fa-check-circle"></i> Save & Enable Sync
+                                        </button>
+                                        <button class="btn-success hidden" id="btn-manual-sync" onclick="performManualSync()">
+                                            <i class="fas fa-sync-alt"></i> Sync Now
+                                        </button>
+                                    </div>
+                                    <div id="sync-status" class="mt-2" style="font-size: 0.8rem; color: #64748B;">
+                                        Status: No URL Configured
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Local Backup Module -->
+                            <div class="stats-grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                                <div class="upload-card" style="padding: 1.5rem;">
+                                    <i class="fas fa-download" style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                                    <h4>Local Export</h4>
+                                    <button class="btn-secondary w-100 mt-2" onclick="exportFullBackup()">Download .json</button>
+                                </div>
+                                <div class="upload-card" style="padding: 1.5rem;">
+                                    <i class="fas fa-upload" style="font-size: 2rem; color: var(--warning); margin-bottom: 1rem;"></i>
+                                    <h4>Local Restore</h4>
+                                    <label class="btn-secondary w-100 mt-2" style="display: block; cursor: pointer;">
+                                        Select File
+                                        <input type="file" accept=".json" class="hidden-input" onchange="importFullBackup(event)">
+                                    </label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Reminder Modal -->
+    <div id="reminder-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Reminder</h3>
+                <button class="close-modal" onclick="closeReminderModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="rem-acc-no">
+                <div class="form-group">
+                    <label>Calling Date (Auto)</label>
+                    <input type="date" id="rem-entry-date" class="form-control" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Customer Promised Date</label>
+                    <input type="date" id="rem-date" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Follow-up Notes / Remarks</label>
+                    <textarea id="rem-notes" class="form-control" rows="3" placeholder="Enter customer remarks here..."></textarea>
+                </div>
+                <button class="btn-primary w-100" onclick="saveReminder()">Save Reminder</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- External Libraries -->
+    <!-- Dexie.js for IndexedDB wrapper -->
+    <script src="https://unpkg.com/dexie@3.2.4/dist/dexie.js"></script>
+    <!-- SheetJS for Excel Uploads -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
